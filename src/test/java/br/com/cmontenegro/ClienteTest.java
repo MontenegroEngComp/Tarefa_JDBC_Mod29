@@ -7,11 +7,22 @@ import static org.junit.Assert.assertNull;
 import br.com.cmontenegro.dao.ClienteDAO;
 import br.com.cmontenegro.dao.IClienteDAO;
 import br.com.cmontenegro.domain.Cliente;
+import java.util.List;
+import org.junit.Before;
 import org.junit.Test;
 
 public class ClienteTest {
 
     private final IClienteDAO dao = new ClienteDAO();
+
+    // Apaga todos os registros, para cada teste começar com a tabela vazia.
+    // Só pode ser usado em um banco de testes.
+    @Before
+    public void limparTabela() throws Exception {
+        for (Cliente cliente : dao.buscarTodos()) {
+            dao.excluir(cliente);
+        }
+    }
 
     @Test
     public void cadastrarTest() throws Exception {
@@ -23,14 +34,33 @@ public class ClienteTest {
         assertNotNull(clienteBD.getId());
         assertEquals("01", clienteBD.getCodigo());
         assertEquals("Ana Souza", clienteBD.getNome());
-
-        assertEquals(Integer.valueOf(1), dao.excluir(clienteBD));
-        assertNull(dao.buscar("01"));
     }
 
     @Test
     public void buscarInexistenteTest() throws Exception {
         assertNull(dao.buscar("XYZ"));
+    }
+
+    @Test
+    public void buscarTodosTest() throws Exception {
+        dao.cadastrar(novoCliente("01", "Ana Souza"));
+        dao.cadastrar(novoCliente("02", "Bruno Lima"));
+
+        List<Cliente> lista = dao.buscarTodos();
+        assertEquals(2, lista.size());
+        assertEquals("01", lista.get(0).getCodigo());
+        assertEquals("02", lista.get(1).getCodigo());
+    }
+
+    @Test
+    public void excluirTest() throws Exception {
+        dao.cadastrar(novoCliente("01", "Ana Souza"));
+        dao.cadastrar(novoCliente("02", "Bruno Lima"));
+
+        assertEquals(Integer.valueOf(1), dao.excluir(dao.buscar("01")));
+
+        assertNull(dao.buscar("01"));
+        assertNotNull(dao.buscar("02"));
     }
 
     private Cliente novoCliente(String codigo, String nome) {

@@ -6,6 +6,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ClienteDAO implements IClienteDAO {
 
@@ -37,6 +39,26 @@ public class ClienteDAO implements IClienteDAO {
             stm.setString(1, codigo);
             rs = stm.executeQuery();
             return rs.next() ? montarCliente(rs) : null;
+        } finally {
+            fechar(connection, stm, rs);
+        }
+    }
+
+    @Override
+    public List<Cliente> buscarTodos() throws Exception {
+        Connection connection = null;
+        PreparedStatement stm = null;
+        ResultSet rs = null;
+        List<Cliente> lista = new ArrayList<>();
+        try {
+            connection = ConnectionFactory.getConnection();
+            String sql = "SELECT * FROM TB_CLIENTE_2 ORDER BY ID";
+            stm = connection.prepareStatement(sql);
+            rs = stm.executeQuery();
+            while (rs.next()) {
+                lista.add(montarCliente(rs));
+            }
+            return lista;
         } finally {
             fechar(connection, stm, rs);
         }
