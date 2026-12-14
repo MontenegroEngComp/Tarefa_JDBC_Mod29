@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import br.com.cmontenegro.dao.ClienteDAO;
 import br.com.cmontenegro.dao.IClienteDAO;
 import br.com.cmontenegro.domain.Cliente;
+import java.sql.SQLException;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
@@ -85,6 +86,20 @@ public class ClienteTest {
     @Test(expected = IllegalArgumentException.class)
     public void esperadoErroAoAtualizarSemIdTest() throws Exception {
         dao.atualizar(novoCliente("01", "Ana Souza"));
+    }
+
+    @Test(expected = SQLException.class)
+    public void esperadoErroComCodigoRepetidoTest() throws Exception {
+        dao.cadastrar(novoCliente("01", "Ana Souza"));
+        dao.cadastrar(novoCliente("01", "Bruno Lima"));
+    }
+
+    // O PreparedStatement trata o apóstrofo como parte do texto, e não como parte do SQL.
+    @Test
+    public void cadastrarNomeComAcentoEApostrofoTest() throws Exception {
+        dao.cadastrar(novoCliente("01", "Antônia D'Ávila"));
+
+        assertEquals("Antônia D'Ávila", dao.buscar("01").getNome());
     }
 
     private Cliente novoCliente(String codigo, String nome) {

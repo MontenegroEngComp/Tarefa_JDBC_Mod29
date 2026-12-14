@@ -8,6 +8,7 @@ import br.com.cmontenegro.dao.IProdutoDAO;
 import br.com.cmontenegro.dao.ProdutoDAO;
 import br.com.cmontenegro.domain.Produto;
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
@@ -89,6 +90,17 @@ public class ProdutoTest {
     @Test(expected = IllegalArgumentException.class)
     public void esperadoErroAoAtualizarSemIdTest() throws Exception {
         dao.atualizar(novoProduto("P01", "Teclado", "120.00"));
+    }
+
+    @Test(expected = SQLException.class)
+    public void esperadoErroComCodigoRepetidoTest() throws Exception {
+        dao.cadastrar(novoProduto("P01", "Teclado", "120.00"));
+        dao.cadastrar(novoProduto("P01", "Mouse", "59.90"));
+    }
+
+    @Test(expected = SQLException.class)
+    public void esperadoErroComValorZeroTest() throws Exception {
+        dao.cadastrar(novoProduto("P01", "Teclado", "0.00"));
     }
 
     private Produto novoProduto(String codigo, String nome, String valor) {
