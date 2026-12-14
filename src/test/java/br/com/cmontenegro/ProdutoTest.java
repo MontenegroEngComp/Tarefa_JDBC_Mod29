@@ -86,6 +86,11 @@ public class ProdutoTest {
         assertNotNull(dao.buscar("P02"));
     }
 
+    @Test(expected = IllegalArgumentException.class)
+    public void esperadoErroAoAtualizarSemIdTest() throws Exception {
+        dao.atualizar(novoProduto("P01", "Teclado", "120.00"));
+    }
+
     private Produto novoProduto(String codigo, String nome, String valor) {
         Produto produto = new Produto();
         produto.setCodigo(codigo);

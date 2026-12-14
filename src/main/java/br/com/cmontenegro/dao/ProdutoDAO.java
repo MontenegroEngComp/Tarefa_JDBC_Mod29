@@ -25,6 +25,9 @@ public class ProdutoDAO implements IProdutoDAO {
 
     @Override
     public Integer atualizar(Produto produto) throws Exception {
+        if (produto.getId() == null) {
+            throw new IllegalArgumentException("Para atualizar, use o produto que veio do banco, com o id");
+        }
         String sql = "UPDATE TB_PRODUTO_2 SET CODIGO = ?, NOME = ?, VALOR = ? WHERE ID = ?";
         try (Connection connection = ConnectionFactory.getConnection();
                 PreparedStatement stm = connection.prepareStatement(sql)) {

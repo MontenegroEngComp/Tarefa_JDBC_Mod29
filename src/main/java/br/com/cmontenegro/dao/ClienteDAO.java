@@ -24,6 +24,9 @@ public class ClienteDAO implements IClienteDAO {
 
     @Override
     public Integer atualizar(Cliente cliente) throws Exception {
+        if (cliente.getId() == null) {
+            throw new IllegalArgumentException("Para atualizar, use o cliente que veio do banco, com o id");
+        }
         String sql = "UPDATE TB_CLIENTE_2 SET NOME = ?, CODIGO = ? WHERE ID = ?";
         try (Connection connection = ConnectionFactory.getConnection();
                 PreparedStatement stm = connection.prepareStatement(sql)) {

@@ -82,6 +82,11 @@ public class ClienteTest {
         assertNotNull(dao.buscar("02"));
     }
 
+    @Test(expected = IllegalArgumentException.class)
+    public void esperadoErroAoAtualizarSemIdTest() throws Exception {
+        dao.atualizar(novoCliente("01", "Ana Souza"));
+    }
+
     private Cliente novoCliente(String codigo, String nome) {
         Cliente cliente = new Cliente();
         cliente.setCodigo(codigo);
