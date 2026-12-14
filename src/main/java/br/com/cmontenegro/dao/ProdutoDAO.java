@@ -13,88 +13,62 @@ public class ProdutoDAO implements IProdutoDAO {
 
     @Override
     public Integer cadastrar(Produto produto) throws Exception {
-        Connection connection = null;
-        PreparedStatement stm = null;
-        try {
-            connection = ConnectionFactory.getConnection();
-            String sql = "INSERT INTO TB_PRODUTO_2 (ID, CODIGO, NOME, VALOR) VALUES (nextval('SQ_PRODUTO_2'),?,?,?)";
-            stm = connection.prepareStatement(sql);
+        String sql = "INSERT INTO TB_PRODUTO_2 (ID, CODIGO, NOME, VALOR) VALUES (nextval('SQ_PRODUTO_2'),?,?,?)";
+        try (Connection connection = ConnectionFactory.getConnection();
+                PreparedStatement stm = connection.prepareStatement(sql)) {
             stm.setString(1, produto.getCodigo());
             stm.setString(2, produto.getNome());
             stm.setBigDecimal(3, produto.getValor());
             return stm.executeUpdate();
-        } finally {
-            fechar(connection, stm, null);
         }
     }
 
     @Override
     public Integer atualizar(Produto produto) throws Exception {
-        Connection connection = null;
-        PreparedStatement stm = null;
-        try {
-            connection = ConnectionFactory.getConnection();
-            String sql = "UPDATE TB_PRODUTO_2 SET CODIGO = ?, NOME = ?, VALOR = ? WHERE ID = ?";
-            stm = connection.prepareStatement(sql);
+        String sql = "UPDATE TB_PRODUTO_2 SET CODIGO = ?, NOME = ?, VALOR = ? WHERE ID = ?";
+        try (Connection connection = ConnectionFactory.getConnection();
+                PreparedStatement stm = connection.prepareStatement(sql)) {
             stm.setString(1, produto.getCodigo());
             stm.setString(2, produto.getNome());
             stm.setBigDecimal(3, produto.getValor());
             stm.setLong(4, produto.getId());
             return stm.executeUpdate();
-        } finally {
-            fechar(connection, stm, null);
         }
     }
 
     @Override
     public Produto buscar(String codigo) throws Exception {
-        Connection connection = null;
-        PreparedStatement stm = null;
-        ResultSet rs = null;
-        try {
-            connection = ConnectionFactory.getConnection();
-            String sql = "SELECT * FROM TB_PRODUTO_2 WHERE CODIGO = ?";
-            stm = connection.prepareStatement(sql);
+        String sql = "SELECT * FROM TB_PRODUTO_2 WHERE CODIGO = ?";
+        try (Connection connection = ConnectionFactory.getConnection();
+                PreparedStatement stm = connection.prepareStatement(sql)) {
             stm.setString(1, codigo);
-            rs = stm.executeQuery();
-            return rs.next() ? montarProduto(rs) : null;
-        } finally {
-            fechar(connection, stm, rs);
+            try (ResultSet rs = stm.executeQuery()) {
+                return rs.next() ? montarProduto(rs) : null;
+            }
         }
     }
 
     @Override
     public List<Produto> buscarTodos() throws Exception {
-        Connection connection = null;
-        PreparedStatement stm = null;
-        ResultSet rs = null;
+        String sql = "SELECT * FROM TB_PRODUTO_2 ORDER BY ID";
         List<Produto> lista = new ArrayList<>();
-        try {
-            connection = ConnectionFactory.getConnection();
-            String sql = "SELECT * FROM TB_PRODUTO_2 ORDER BY ID";
-            stm = connection.prepareStatement(sql);
-            rs = stm.executeQuery();
+        try (Connection connection = ConnectionFactory.getConnection();
+                PreparedStatement stm = connection.prepareStatement(sql);
+                ResultSet rs = stm.executeQuery()) {
             while (rs.next()) {
                 lista.add(montarProduto(rs));
             }
             return lista;
-        } finally {
-            fechar(connection, stm, rs);
         }
     }
 
     @Override
     public Integer excluir(Produto produto) throws Exception {
-        Connection connection = null;
-        PreparedStatement stm = null;
-        try {
-            connection = ConnectionFactory.getConnection();
-            String sql = "DELETE FROM TB_PRODUTO_2 WHERE CODIGO = ?";
-            stm = connection.prepareStatement(sql);
+        String sql = "DELETE FROM TB_PRODUTO_2 WHERE CODIGO = ?";
+        try (Connection connection = ConnectionFactory.getConnection();
+                PreparedStatement stm = connection.prepareStatement(sql)) {
             stm.setString(1, produto.getCodigo());
             return stm.executeUpdate();
-        } finally {
-            fechar(connection, stm, null);
         }
     }
 
@@ -105,18 +79,5 @@ public class ProdutoDAO implements IProdutoDAO {
         produto.setNome(rs.getString("NOME"));
         produto.setValor(rs.getBigDecimal("VALOR"));
         return produto;
-    }
-
-    // Fecha na ordem inversa da abertura, mesmo quando a operação falhou.
-    private void fechar(Connection connection, PreparedStatement stm, ResultSet rs) throws SQLException {
-        if (rs != null && !rs.isClosed()) {
-            rs.close();
-        }
-        if (stm != null && !stm.isClosed()) {
-            stm.close();
-        }
-        if (connection != null && !connection.isClosed()) {
-            connection.close();
-        }
     }
 }

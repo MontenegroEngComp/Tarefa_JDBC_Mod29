@@ -13,16 +13,12 @@ public class ConnectionFactory {
     private static final String USUARIO = lerVariavel("BANCO_USUARIO", "ebac");
     private static final String SENHA = lerVariavel("BANCO_SENHA", "ebac");
 
-    private static Connection connection;
-
     private ConnectionFactory() {
     }
 
+    // Cada chamada abre uma conexão nova. Quem chama é responsável por fechá-la.
     public static Connection getConnection() throws SQLException {
-        if (connection == null || connection.isClosed()) {
-            connection = DriverManager.getConnection(URL, USUARIO, SENHA);
-        }
-        return connection;
+        return DriverManager.getConnection(URL, USUARIO, SENHA);
     }
 
     private static String lerVariavel(String nome, String padrao) {
