@@ -53,6 +53,25 @@ public class ClienteTest {
     }
 
     @Test
+    public void atualizarTest() throws Exception {
+        dao.cadastrar(novoCliente("10", "Ana Souza"));
+        dao.cadastrar(novoCliente("11", "Bruno Lima"));
+
+        // Altera o objeto que veio do banco, porque só ele tem o id.
+        Cliente clienteBD = dao.buscar("10");
+        clienteBD.setCodigo("20");
+        clienteBD.setNome("Ana Maria Souza");
+        assertEquals(Integer.valueOf(1), dao.atualizar(clienteBD));
+
+        assertNull(dao.buscar("10"));
+        Cliente atualizado = dao.buscar("20");
+        assertNotNull(atualizado);
+        assertEquals(clienteBD.getId(), atualizado.getId());
+        assertEquals("Ana Maria Souza", atualizado.getNome());
+        assertEquals("Bruno Lima", dao.buscar("11").getNome());
+    }
+
+    @Test
     public void excluirTest() throws Exception {
         dao.cadastrar(novoCliente("01", "Ana Souza"));
         dao.cadastrar(novoCliente("02", "Bruno Lima"));

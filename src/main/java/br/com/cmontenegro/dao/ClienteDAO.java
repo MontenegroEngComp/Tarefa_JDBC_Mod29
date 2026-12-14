@@ -28,6 +28,23 @@ public class ClienteDAO implements IClienteDAO {
     }
 
     @Override
+    public Integer atualizar(Cliente cliente) throws Exception {
+        Connection connection = null;
+        PreparedStatement stm = null;
+        try {
+            connection = ConnectionFactory.getConnection();
+            String sql = "UPDATE TB_CLIENTE_2 SET NOME = ?, CODIGO = ? WHERE ID = ?";
+            stm = connection.prepareStatement(sql);
+            stm.setString(1, cliente.getNome());
+            stm.setString(2, cliente.getCodigo());
+            stm.setLong(3, cliente.getId());
+            return stm.executeUpdate();
+        } finally {
+            fechar(connection, stm, null);
+        }
+    }
+
+    @Override
     public Cliente buscar(String codigo) throws Exception {
         Connection connection = null;
         PreparedStatement stm = null;

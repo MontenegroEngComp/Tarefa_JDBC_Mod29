@@ -7,6 +7,8 @@ public interface IClienteDAO {
 
     Integer cadastrar(Cliente cliente) throws Exception;
 
+    Integer atualizar(Cliente cliente) throws Exception;
+
     Cliente buscar(String codigo) throws Exception;
 
     List<Cliente> buscarTodos() throws Exception;
